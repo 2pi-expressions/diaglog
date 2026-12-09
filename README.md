@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Build checks](https://github.com/2pi-expressions/diaglog/actions/workflows/check.yml/badge.svg)](https://github.com/2pi-expressions/diaglog/actions/workflows/check.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/com.2pi-expressions/diaglog-api)](https://central.sonatype.com/artifact/com.2pi-expressions/diaglog-api)
-[![GitHub Releases](https://img.shields.io/github/v/release/2pi-expressions/diaglog?sort=date&include_prereleases=true&label=GitHub%20Releases)](https://github.com/2pi-expressions/diaglog/releases)
+[![GitHub Releases](https://img.shields.io/github/v/release/2pi-expressions/diaglog?sort=date&include_prereleases&label=GitHub%20Releases)](https://github.com/2pi-expressions/diaglog/releases)
 
 The most useful clues to a production failure often occur in the seconds before it happens. Ordinary log
 levels can hide those clues, and enabling debug logs afterward can mean waiting for an incident that is
