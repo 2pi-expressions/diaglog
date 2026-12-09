@@ -1,0 +1,29 @@
+{
+  "reflection": [
+    {
+      "type": "com.twopiexpressions.diaglog.inspection.DiagEventCodec$ExpandedEvent",
+      "allPublicMethods": true,
+      "allDeclaredFields": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": "com.twopiexpressions.diaglog.inspection.DiagEvent",
+      "allDeclaredConstructors": true,
+      "allPublicMethods": true
+    },
+    {
+      "type": "com.twopiexpressions.diaglog.inspection.DiagEventBasis",
+      "allPublicMethods": true
+    },
+    {
+      "type": "com.twopiexpressions.diaglog.inspection.DiagFailure",
+      "allPublicConstructors": true,
+      "allPublicMethods": true
+    }
+  ],
+  "resources": [
+    {
+      "glob": "com/twopiexpressions/diaglog/inspection/version.properties"
+    }
+  ]
+}

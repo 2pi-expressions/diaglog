@@ -1,0 +1,4 @@
+2026-12-05T18:00:00Z example.diaglog.JulConsoleExample example.diaglog.JulConsoleExample.report(JulConsoleExample.java:64)
+INFO: provider connection started
+2026-12-05T18:00:00Z example.diaglog.JulConsoleExample example.diaglog.JulConsoleExample.report(JulConsoleExample.java:65)
+WARNING: provider connection will retry

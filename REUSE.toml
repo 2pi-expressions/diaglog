@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 The DiagLog Authors
+# SPDX-License-Identifier: Apache-2.0
+
+version = 1
+
+# Default for project files, including exact fixtures and non-commentable files.
+# An existing file notice takes precedence.
+[[annotations]]
+path = "**"
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 The DiagLog Authors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = "gradle/wrapper/gradle-wrapper.jar"
+precedence = "override"
+SPDX-FileCopyrightText = "Gradle contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+    "viewer/licenses/openjfx-*/ADDITIONAL_LICENSE_INFO",
+    "viewer/licenses/openjfx-*/ASSEMBLY_EXCEPTION",
+    "viewer/licenses/openjfx-*/LICENSE",
+    "viewer/licenses/openjfx-*/jpeg_fx.md",
+    "viewer/licenses/openjfx-*/mesa3d.md",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "The rights holders identified in the upstream legal texts"
+SPDX-License-Identifier = "LicenseRef-OpenJFX-SDK-Notices"

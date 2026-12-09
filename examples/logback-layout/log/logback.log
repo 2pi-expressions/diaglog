@@ -1,0 +1,2 @@
+2026-12-05T18:00:00Z [main] INFO example.diaglog.LogbackExample - cache opened
+2026-12-05T18:00:00Z [main] WARN example.diaglog.LogbackExample - refresh delayed | using stale value

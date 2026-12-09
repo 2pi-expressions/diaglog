@@ -1,0 +1,5 @@
+scope	observed_calls	inclusive_samples	inclusive_wall_ns	exclusive_samples	exclusive_wall_ns	inclusive_cpu_samples	inclusive_cpu_ns	exclusive_cpu_samples	exclusive_cpu_ns
+check index	1	1	5000000	1	5000000	0	0	0	0
+decode	2	2	8000000	2	8000000	0	0	0	0
+import orders	1	1	34000000	1	5000000	0	0	0	0
+read	2	2	24000000	2	16000000	0	0	0	0

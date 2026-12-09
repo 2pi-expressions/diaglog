@@ -1,0 +1,1 @@
+../../plugins/diaglog/commands/diaglog-troubleshoot.md

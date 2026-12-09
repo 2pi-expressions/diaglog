@@ -1,0 +1,12 @@
+{
+  "name": "twopi-diaglog",
+  "owner": { "name": "2π Expressions" },
+  "description": "Agent skills for Java logging and DiagLog investigations.",
+  "plugins": [
+    {
+      "name": "diaglog",
+      "description": "Java logging integration and diagnostic recording investigation.",
+      "source": "./plugins/diaglog"
+    }
+  ]
+}

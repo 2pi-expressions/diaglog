@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The DiagLog Authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+interface:
+  display_name: "Design Java diagnostics"
+  short_description: "Add first-failure evidence to Java operations"
+  default_prompt: "Use $diaglog:diaglog-java to review this Java operation and capture the context and history its first failure should explain."
+policy:
+  allow_implicit_invocation: true

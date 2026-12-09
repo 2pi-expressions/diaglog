@@ -1,0 +1,17 @@
+# diaglog-text/2 message-first space bare "import-example"
+2026-12-05T18:38:34.446Z OPEN #1 - diaglog.scope - "scope opened: import orders" {"set":{"job":"import-42"}}
+2026-12-05T18:38:34.637Z OPEN #2 #1 diaglog.scope - "scope opened: read" {"set":{"file":"north.csv"}}
+2026-12-05T18:38:34.649Z OPEN #3 #2 diaglog.scope - "scope opened: decode" {"set":{"file":"north.csv"}}
+2026-12-05T18:38:34.658Z INFO #4 #3 example.diaglog.ScopeProfilingExample - "orders decoded" {"set":{"file":"north.csv"}}
+2026-12-05T18:38:34.661Z CLOSE #5 #3 diaglog.scope - "scope closed: decode"
+2026-12-05T18:38:34.662Z CLOSE #6 #2 diaglog.scope - "scope closed: read"
+2026-12-05T18:38:34.662Z OPEN #7 #1 diaglog.scope - "scope opened: read" {"set":{"file":"south.csv"}}
+2026-12-05T18:38:34.674Z OPEN #8 #7 diaglog.scope - "scope opened: decode" {"set":{"file":"south.csv"}}
+2026-12-05T18:38:34.683Z INFO #9 #8 example.diaglog.ScopeProfilingExample - "orders decoded" {"set":{"file":"south.csv"}}
+2026-12-05T18:38:34.683Z CLOSE #10 #8 diaglog.scope - "scope closed: decode"
+2026-12-05T18:38:34.683Z CLOSE #11 #7 diaglog.scope - "scope closed: read"
+2026-12-05T18:38:34.683Z OPEN #12 #1 diaglog.scope - "scope opened: read" {"set":{"file":"products.idx"}}
+2026-12-05T18:38:34.688Z INFO #13 #12 example.diaglog.ScopeProfilingExample - "product index loaded" {"set":{"file":"products.idx"}}
+2026-12-05T18:38:34.689Z CLOSE #14 #12 diaglog.scope - "scope closed: read"
+2026-12-05T18:38:34.689Z INFO #15 #1 example.diaglog.ScopeProfilingExample - "order import complete"
+2026-12-05T18:38:34.689Z CLOSE #16 #1 diaglog.scope - "scope closed: import orders"

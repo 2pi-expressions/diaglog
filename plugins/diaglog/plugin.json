@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "diaglog",
+  "version": "0.1.1",
+  "description": "Instrument Java applications with DiagLog and investigate original diagnostic recordings.",
+  "author": { "name": "2π Expressions" },
+  "repository": "https://github.com/2pi-expressions/diaglog",
+  "license": "Apache-2.0",
+  "keywords": ["java", "logging", "diagnostics"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "DiagLog",
+        "shortDescription": "Java logs and diagnostics",
+        "developerName": "2π Expressions",
+        "category": "Developer Tools",
+        "defaultPrompt": [
+          "Use DiagLog to instrument one Java operation end to end.",
+          "Use DiagLog to find what led up to a failure in these recordings."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+The files identified by this reference are the verbatim legal notices
+distributed with the Gluon OpenJFX SDK. The original notices, copyright
+statements, license terms, and exceptions are in viewer/licenses/openjfx-*/
+and are reproduced in the viewer archives under licenses/openjfx/.

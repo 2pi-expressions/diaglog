@@ -1,0 +1,13 @@
+{
+  "name": "twopi-diaglog",
+  "owner": { "name": "2π Expressions" },
+  "interface": { "displayName": "DiagLog" },
+  "plugins": [
+    {
+      "name": "diaglog",
+      "source": { "source": "local", "path": "./plugins/diaglog" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

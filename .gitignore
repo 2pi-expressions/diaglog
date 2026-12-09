@@ -1,0 +1,6 @@
+.local/
+.idea/
+.gradle/
+.kotlin/
+/build/
+/*/build/

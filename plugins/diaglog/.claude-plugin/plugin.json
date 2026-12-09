@@ -1,0 +1,8 @@
+{
+  "name": "diaglog",
+  "version": "0.1.1",
+  "description": "Instrument Java applications with DiagLog and investigate original diagnostic recordings.",
+  "author": { "name": "2π Expressions" },
+  "repository": "https://github.com/2pi-expressions/diaglog",
+  "license": "Apache-2.0"
+}

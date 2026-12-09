@@ -1,0 +1,8 @@
+* text=auto
+/gradlew text eol=lf
+/gradlew.bat text eol=crlf
+
+# Preserve the upstream notices as supplied in the OpenJFX SDK.
+/viewer/licenses/openjfx-*/* -text
+/viewer/licenses/openjfx-*/ADDITIONAL_LICENSE_INFO -whitespace
+/viewer/licenses/openjfx-*/SOURCE.md text

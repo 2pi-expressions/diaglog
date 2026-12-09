@@ -1,0 +1,22 @@
+<!--
+SPDX-FileCopyrightText: 2026 The DiagLog Authors
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<Configuration>
+    <Appenders>
+        <File name="PROVIDER" fileName="${sys:diaglog.example.logDirectory}/log4j2.log" append="false">
+            <PatternLayout charset="UTF-8" pattern="%X{diaglog.timestamp} %t %level %msg%n"/>
+        </File>
+        <File name="ORIGINAL" fileName="${sys:diaglog.example.logDirectory}/original-level.log" append="false">
+            <PatternLayout charset="UTF-8" pattern="%X{diaglog.timestamp} %t %X{diaglog.level} %msg%n"/>
+        </File>
+    </Appenders>
+    <Loggers>
+        <Root level="trace">
+            <AppenderRef ref="PROVIDER"/>
+            <AppenderRef ref="ORIGINAL"/>
+        </Root>
+    </Loggers>
+</Configuration>

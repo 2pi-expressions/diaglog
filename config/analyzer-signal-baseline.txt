@@ -1,0 +1,1 @@
+pmd|ExceptionAsFlowControl|src/examples/java/com/twopiexpressions/diaglog/examples/DiagLoggingExample.java|Exception thrown at line <source-coordinate> is caught in this block.|package=com.twopiexpressions.diaglog.examples class=DiagLoggingExample method=main beginline=53 begincolumn=11 endline=55 endcolumn=10

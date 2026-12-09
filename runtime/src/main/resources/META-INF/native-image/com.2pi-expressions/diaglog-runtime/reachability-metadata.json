@@ -1,0 +1,7 @@
+{
+  "resources": [
+    {
+      "glob": "META-INF/services/com.twopiexpressions.diaglog.DiagLoggingLibrary"
+    }
+  ]
+}

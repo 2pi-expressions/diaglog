@@ -1,0 +1,10 @@
+# diaglog-text/2 message-first space bare "batch"
+2026-12-05T18:00:00.000Z OPEN #1 - diaglog.scope - "scope opened: batch"
+2026-12-05T18:00:00.000Z INFO #25003 #1 example.diaglog.QuietSiblingsExample - "heap sampled after successful items" {"set":{"iterations":5000,"heapUsedBytes":5440064,"heapLimitBytes":32440320,"deliveredBeforeSample":0,"successfulSuppliersEvaluated":0}}
+2026-12-05T18:00:00.000Z DEBUG #2 #1 example.diaglog.QuietSiblingsExample - "batch detail kept for a later failure"
+2026-12-05T18:00:00.000Z OPEN #25004 #1 diaglog.scope - "scope opened: rejected item" {"set":{"item":"late-order"}}
+2026-12-05T18:00:00.000Z DEBUG #25005 #25004 example.diaglog.QuietSiblingsExample - "checking the rejected order"
+2026-12-05T18:00:00.000Z ERROR #25006 #25004 example.diaglog.QuietSiblingsExample - "order rejected after validation"
+2026-12-05T18:00:00.000Z AUTO #25007 #25004 diaglog.buffer - "activation threshold reached"
+2026-12-05T18:00:00.000Z CLOSE #25008 #25004 diaglog.scope - "scope closed: rejected item"
+2026-12-05T18:00:00.000Z CLOSE #25009 #1 diaglog.scope - "scope closed: batch"

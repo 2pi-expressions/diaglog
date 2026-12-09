@@ -1,0 +1,29 @@
+<!--
+SPDX-FileCopyrightText: 2026 The DiagLog Authors
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<configuration>
+    <conversionRule conversionWord="occurrence" class="example.diaglog.OccurrenceConverter"/>
+    <appender name="STANDARD" class="ch.qos.logback.core.FileAppender">
+        <file>${diaglog.example.logDirectory}/logback.log</file>
+        <append>false</append>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%occurrence [%thread] %level %logger - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <appender name="TWO_CLOCKS" class="ch.qos.logback.core.FileAppender">
+        <file>${diaglog.example.logDirectory}/two-clocks.log</file>
+        <append>false</append>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSS,UTC}Z | %occurrence | %level | %logger | %msg%n</pattern>
+        </encoder>
+    </appender>
+    <root level="TRACE">
+        <appender-ref ref="STANDARD"/>
+        <appender-ref ref="TWO_CLOCKS"/>
+    </root>
+</configuration>

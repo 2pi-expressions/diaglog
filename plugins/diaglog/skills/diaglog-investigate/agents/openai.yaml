@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 The DiagLog Authors
+#
+# SPDX-License-Identifier: Apache-2.0
+
+interface:
+  display_name: "Investigate Java recordings"
+  short_description: "Trace failures, retries, and latency in logs"
+  default_prompt: "Use $diaglog:diaglog-investigate to reconstruct what happened in these recordings and identify the evidence for your conclusion."
+policy:
+  allow_implicit_invocation: true

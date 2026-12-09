@@ -1,0 +1,38 @@
+<!--
+SPDX-FileCopyrightText: 2026 The DiagLog Authors
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DiagLog runtime reference</title>
+</head>
+<body>
+  <main>
+    <h1>DiagLog runtime reference</h1>
+    <p>The Java runtime implements the process manager, nested scope lifecycle, retention policy, and
+      delivery contracts exposed by <code>diaglog-api</code>. It has no application-facing Java types.</p>
+
+    <h2>Use the API at compile time</h2>
+    <p>Compile against <code>com.2pi-expressions:diaglog-api</code>. Add
+      <code>com.2pi-expressions:diaglog-runtime</code> at execution time using Gradle
+      <code>runtimeOnly</code> or Maven <code>runtime</code> scope. Use the same version for both artifacts
+      and any DiagLog provider adapter. The application starts DiagLog through <code>DiagLogging</code>
+      or creates an isolated <code>DiagLogManager</code> through the API.</p>
+
+    <h2>Read the exact Java contract</h2>
+    <p>Resolve the <code>javadoc</code> classifier of <code>com.2pi-expressions:diaglog-api</code> at
+      this runtime's version from the same artifact repository. Extract its JAR and open
+      <code>index.html</code>. Start with <code>DiagLoggingConfiguration</code> for retention and delivery,
+      <code>DiagScope</code> for lifetimes and activation, and <code>DiagSink</code> for destinations.</p>
+
+    <h2>Package the running application</h2>
+    <p>The API discovers the runtime through Java's service loader. Preserve the runtime's service registration
+      when packaging it into an application archive. Keep the selected logging destination and its filters under
+      application control. Optional provider adapters have their own version-matched JavaDoc artifacts.</p>
+  </main>
+</body>
+</html>

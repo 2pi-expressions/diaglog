@@ -1,0 +1,2 @@
+2026-12-06T04:48:11.068Z | 2026-12-05T18:00:00Z | INFO | example.diaglog.LogbackExample | cache opened
+2026-12-06T04:48:11.069Z | 2026-12-05T18:00:00Z | WARN | example.diaglog.LogbackExample | refresh delayed | using stale value

@@ -1,0 +1,16 @@
+# diaglog-text/2 message-first space bare "import-space"
+2026-12-05T18:00:00.000Z OPEN/INFO #1 - diaglog.scope - "scope opened: import orders" {"set":{"job":"import-42"}}
+2026-12-05T18:00:00.002Z OPEN/DEBUG #2 #1 diaglog.scope - "scope opened: read" {"set":{"file":"north.csv"}}
+2026-12-05T18:00:00.008Z OPEN #3 #2 diaglog.scope - "scope opened: decode" {"set":{"file":"north.csv"}}
+2026-12-05T18:00:00.012Z INFO #4 #3 example.diaglog.CompactImportExample - "rows | decoded" {"set":{"file":"north.csv"}}
+2026-12-05T18:00:00.012Z CLOSE #5 #3 diaglog.scope - "scope closed: decode"
+2026-12-05T18:00:00.014Z CLOSE/DEBUG #6 #2 diaglog.scope - "scope closed: read"
+2026-12-05T18:00:00.014Z OPEN/DEBUG #7 #1 diaglog.scope - "scope opened: read" {"set":{"file":"south.csv"}}
+2026-12-05T18:00:00.020Z OPEN #8 #7 diaglog.scope - "scope opened: decode" {"set":{"file":"south.csv"}}
+2026-12-05T18:00:00.024Z INFO #9 #8 example.diaglog.CompactImportExample - "rows | decoded" {"set":{"file":"south.csv"}}
+2026-12-05T18:00:00.024Z CLOSE #10 #8 diaglog.scope - "scope closed: decode"
+2026-12-05T18:00:00.026Z CLOSE/DEBUG #11 #7 diaglog.scope - "scope closed: read"
+2026-12-05T18:00:00.026Z OPEN/DEBUG #12 #1 diaglog.scope - "scope opened: check index"
+2026-12-05T18:00:00.031Z CLOSE/DEBUG #13 #12 diaglog.scope - "scope closed: check index"
+2026-12-05T18:00:00.034Z INFO #14 #1 example.diaglog.CompactImportExample - "import complete"
+2026-12-05T18:00:00.034Z CLOSE/INFO #15 #1 diaglog.scope - "scope closed: import orders"
