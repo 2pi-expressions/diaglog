@@ -7,9 +7,6 @@ package com.twopiexpressions.diaglog;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.lang.management.ManagementFactory;
-import java.lang.management.ThreadInfo;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -114,7 +111,7 @@ final class ConcurrentRenderingTest {
         try {
             assertTrue(evaluating.await(10, TimeUnit.SECONDS), "the first reader must enter the callback");
             final Thread secondReader = Thread.ofPlatform().daemon().start(second);
-            awaitContention(firstReader, secondReader);
+            ThreadContention.await(firstReader, secondReader);
         } finally {
             release.countDown();
         }
@@ -123,21 +120,4 @@ final class ConcurrentRenderingTest {
         assertEquals(1, evaluations.get(), "a contending reader must never evaluate the source twice");
     }
 
-    /**
-     * Observes the real monitor handoff without relying on a fixed sleep.
-     * @param owner reader currently evaluating the source
-     * @param waiter reader entering the same accessor
-     *
-     * @throws InterruptedException when the test thread is interrupted
-     */
-    private static void awaitContention(final Thread owner, final Thread waiter) throws InterruptedException {
-        final long started = System.nanoTime();
-        final long deadline = TimeUnit.SECONDS.toNanos(5);
-        do {
-            final ThreadInfo info = ManagementFactory.getThreadMXBean().getThreadInfo(waiter.threadId());
-            if (info != null && info.getLockOwnerId() == owner.threadId()) return;
-            Thread.sleep(Duration.ofMillis(1));
-        } while (System.nanoTime() - started < deadline);
-        throw new AssertionError("the second reader never contended on the source monitor");
-    }
 }

@@ -9,12 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.Clock;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Handler;
 import java.util.logging.Level;
@@ -29,7 +31,7 @@ final class ProcessLoggingTest {
 
     @Test
     void concurrentFallbackAndExplicitOwnerUseOneManagerAndSealRegistration()
-    throws InterruptedException, ExecutionException {
+    throws InterruptedException, ExecutionException, TimeoutException {
         final DiagRuntimeProvider runtime = RuntimeRegistration.provider();
         RuntimeRegistration.useTemporarily(runtime);
         RuntimeRegistration.useTemporarily(runtime);
@@ -57,13 +59,7 @@ final class ProcessLoggingTest {
         initialization.addHandler(recorder);
         application.addHandler(recorder);
         try {
-            final DiagLogger early;
-            try (ExecutorService workers = Executors.newFixedThreadPool(4)) {
-                final Future<DiagLogger> first = workers.submit(() -> DiagLogger.logger(getClass()));
-                final Future<DiagLogger> second = workers.submit(() -> DiagLogger.logger(getClass()));
-                early = first.get();
-                assertEquals(early.category(), second.get().category(), "class category must be stable");
-            }
+            final DiagLogger early = acquireWhileInitializing(runtime);
             assertEquals(
                 1,
                 jdk.stream().filter(record -> Level.WARNING.equals(record.getLevel())).count(),
@@ -152,6 +148,89 @@ final class ProcessLoggingTest {
         } finally {
             application.removeHandler(recorder);
             initialization.removeHandler(recorder);
+        }
+    }
+
+    /**
+     * Makes the second logger caller wait for the first to publish the process manager.
+     * @param runtime runtime that supplies the actual application-wide manager
+     *
+     * @return first caller's logger
+     *
+     * @throws InterruptedException if the test thread is interrupted
+     * @throws ExecutionException if a caller fails
+     * @throws TimeoutException if a caller cannot finish
+     */
+    private DiagLogger acquireWhileInitializing(final DiagRuntimeProvider runtime)
+    throws InterruptedException, ExecutionException, TimeoutException {
+        final PausedStartup startup = new PausedStartup(runtime, new CountDownLatch(1), new CountDownLatch(1));
+        final FutureTask<DiagLogger> first = new FutureTask<>(() -> DiagLogger.logger(getClass()));
+        final FutureTask<DiagLogger> second = new FutureTask<>(() -> DiagLogger.logger(getClass()));
+        RuntimeRegistration.useTemporarily(startup);
+        try {
+            final Thread initializer = Thread.ofPlatform().daemon().start(first);
+            try {
+                assertTrue(startup.entered().await(10, TimeUnit.SECONDS), "the first caller must enter initialization");
+                final Thread waiter = Thread.ofPlatform().daemon().start(second);
+                ThreadContention.await(initializer, waiter);
+            } finally {
+                startup.release().countDown();
+            }
+            final DiagLogger early = first.get(10, TimeUnit.SECONDS);
+            assertEquals(
+                early.category(), second.get(10, TimeUnit.SECONDS).category(), "class category must be stable"
+            );
+            return early;
+        } finally {
+            RuntimeRegistration.useTemporarily(runtime);
+        }
+    }
+
+    /**
+     * Delegates to the real runtime after pausing its first process-manager lookup inside the initialization lock.
+     * @param runtime original registered runtime
+     * @param entered signal that initialization holds the lock
+     * @param release signal to finish initialization
+     */
+    private record PausedStartup(DiagRuntimeProvider runtime, CountDownLatch entered, CountDownLatch release)
+    implements DiagRuntimeProvider {
+        @Override
+        public DiagLogManager process() {
+            entered.countDown();
+            try {
+                assertTrue(release.await(15, TimeUnit.SECONDS), "the initializer must be released");
+            } catch (final InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                throw new AssertionError("interrupted while initializing", interrupted);
+            }
+            return runtime.process();
+        }
+
+        @Override
+        public DiagSink defaultSink() {
+            return runtime.defaultSink();
+        }
+
+        @Override
+        public void configure(final DiagLoggingConfiguration configuration, final DiagSink sink) {
+            runtime.configure(configuration, sink);
+        }
+
+        @Override
+        public void emitStartupWarning(final String message, final DiagSink sink) {
+            runtime.emitStartupWarning(message, sink);
+        }
+
+        @Override
+        public DiagLogManager create(
+            final DiagLoggingConfiguration configuration, final DiagSink sink, final Clock clock
+        ) {
+            return runtime.create(configuration, sink, clock);
+        }
+
+        @Override
+        public void forward(final DiagRecord record, final Runnable emission) {
+            runtime.forward(record, emission);
         }
     }
 
