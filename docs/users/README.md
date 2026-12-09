@@ -3,6 +3,7 @@
 - [Getting started](tutorial.md) introduces blocks, context, and retained history and shows how to add DiagLog.
 - [Tutorial chapters](tutorial/README.md) cover retention and hands-on inspection.
 - [Java dependencies](java-dependencies.md) lists Gradle and Maven declarations and optional providers.
+- [Install the CLI and viewer](distributions.md) helps you choose the download for your OS and processor.
 - [Configuration](configuration.md) covers delivery, branch activation, and retention limits.
 - [Scope profiling](scope-profiling.md) shows how to collect timing totals or analyze recorded boundaries.
 - [Application integration](api-guide.md) covers context, lazy messages, logging callbacks, and structured values.

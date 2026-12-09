@@ -163,9 +163,17 @@ jobs:
         shell: bash
         run: echo "JPACKAGE_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
       - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        if: matrix.target == 'macos-x86_64'
         with:
-          distribution: ${{ matrix.target == 'macos-x86_64' && 'liberica-nik' || 'graalvm-community' }}
+          distribution: liberica-nik
           java-version: '25'
+      - uses: graalvm/setup-graalvm@aa9f8f0403ea5923f3136e7d965d41f98c28ac37 # v1.6.11
+        if: matrix.target != 'macos-x86_64'
+        with:
+          distribution: 'graalvm-community'
+          version: '25.6.5.1'
+          java-version: '25'
+          check-for-updates: 'false'
       - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
         if: runner.os == 'Windows'
       - name: Install Linux native build and package tools
@@ -193,6 +201,7 @@ jobs:
           name: distributions-${{ matrix.target }}
           path: project/build/distributions/*
           compression-level: 0
+          retention-days: 7
           overwrite: true
           if-no-files-found: error
 
@@ -249,6 +258,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-assets-${{ github.run_attempt }}
+          retention-days: 7
           path: |
             project/build/maven-staging/
             project/build/resolved-build-inputs.json

@@ -72,9 +72,12 @@ Set the `diaglog.version` property in your POM.
 
 ## Inspect a recording
 
-Unpack a CLI or desktop distribution from [GitHub Releases](https://github.com/2pi-expressions/diaglog/releases)
-and download the [compact import log](examples/compact-import/log/message-first.log).
-The JVM tools run on Java 17 or newer.
+Pick a CLI or viewer download from **Assets** on the [Releases page](https://github.com/2pi-expressions/diaglog/releases).
+Match the operating system and CPU in the filename, such as `linux-x86_64`, `macos-arm64` or
+`windows-x86_64`. The standalone CLI runs without a Java installation, and the portable viewer bundles
+its Java runtime. The cross-platform JVM CLI runs on Java 17 or newer. See [installing the tools](docs/users/distributions.md).
+
+Download the [compact import log](examples/compact-import/log/message-first.log) to try a query.
 
 ```sh
 diaglog query --context file=north.csv --full-context --format markdown message-first.log

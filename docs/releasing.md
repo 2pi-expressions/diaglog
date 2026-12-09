@@ -35,13 +35,22 @@ production tag runs. Set it to `validate` on a separate tag to exercise the publ
 without making the artifacts public. The validation uses the configured credentials for the
 destinations named below. Rehearsal and validation runs each leave their own tag.
 
-The workflow artifact collects `build/maven-staging/`, `build/central-bundle.zip`, the resolved
-input revisions and the CLI and viewer ZIPs from the modules’ `build/distributions/` directories.
-Rehearsals also include the disposable signer’s public key.
+Run **Checks** from GitHub Actions with **Build development distribution candidates** selected to
+qualify platform packages from a branch. Download the `distributions-*` artifacts from the run.
+The standard public runners build Linux x86-64 and ARM64, macOS Intel and Apple Silicon, and
+Windows x86-64. The native CLI runs its GraalVM checks on each runner. The viewer uses a bundled
+Java runtime and the JavaFX modules for that runner's OS and architecture. The Intel Mac CLI uses
+Liberica Native Image Kit. [GitHub-hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+
+On a tag, the release job verifies the complete platform asset set before publishing. Its workflow
+artifact includes `build/maven-staging/`, `build/central-bundle.zip`, the resolved source inputs,
+and `build/release-downloads/`. Rehearsals also include the disposable signer’s public key. The
+download directory contains the [installable packages](users/distributions.md), Homebrew casks,
+and `SHA256SUMS`.
 
 With `RELEASE_PUBLISH` set to `true`,
 the release job publishes the API, runtime and six provider libraries to Maven Central. It then attaches
-the CLI and Linux viewer ZIPs to a GitHub release.
+the CLI and viewer downloads to a GitHub release.
 Set `SIGNING_KEY` and `SIGNING_PASSWORD` for the signing step and
 `SONATYPE_MAVEN_CENTRAL_USERNAME_PASSWORD_BASE64` for the upload step. A PGP checksum
 mismatch during signing can indicate a missing or incorrect passphrase.

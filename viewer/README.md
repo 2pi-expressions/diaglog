@@ -7,9 +7,9 @@ event order even when some records were written late. Both interfaces use the sa
 
 ## Open a recording
 
-Unpack the desktop ZIP and run `bin/diaglog-viewer` using Java 17 or newer. The release workflow builds and
-checks the application on Linux x86-64. The ZIP includes JavaFX, and the Linux desktop session needs GTK 3.
-Pass paths, directories, or quoted globs. The
+[Download the viewer](../docs/users/distributions.md) for your operating system and CPU. The portable
+downloads include JavaFX and a Java runtime. The Linux desktop session needs GTK 3.
+Pass paths, directories, or quoted globs to the launcher. The
 [compact import log](../examples/compact-import/log/context-first.log) contains an import and its nested reads.
 
 ```sh
