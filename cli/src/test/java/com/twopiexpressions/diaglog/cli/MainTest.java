@@ -53,7 +53,8 @@ final class MainTest {
         final CliTestSupport.Result result = run("--help");
 
         assertEquals(DiagLogCli.SUCCESS, result.status(), result.error());
-        assertTrue(result.output().contains("Usage: diaglog"), "help should identify the installed command");
+        final String plainHelp = result.output().replaceAll("\\x1B\\[[0-9;]*m", "");
+        assertTrue(plainHelp.contains("Usage: diaglog"), "help should identify the installed command");
     }
 
     /**
