@@ -38,6 +38,10 @@ application {
     applicationName = "diaglog"
 }
 
+graalvmNative.binaries.configureEach {
+    buildArgs.add("-march=compatibility")
+}
+
 tasks.withType<CreateStartScripts>().configureEach {
     optsEnvironmentVar = "DIAGLOG_OPTS"
 }

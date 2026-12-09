@@ -10,6 +10,11 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      distributions:
+        description: Build development distribution candidates on each target platform
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -18,7 +23,13 @@ jobs:
   check:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
+    outputs:
+      distribution-build-id: ${{ steps.distribution-build-id.outputs.value }}
     steps:
+      - name: Allocate a build ID for the distribution candidates
+        if: github.event_name == 'workflow_dispatch' && inputs.distributions
+        id: distribution-build-id
+        run: echo "value=$(date -u +%y%m%d%H%M)" >> "$GITHUB_OUTPUT"
       - &checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -34,6 +45,7 @@ jobs:
             25
       - &inputs
         name: Resolve source build inputs
+        shell: bash
         run: |
           python3 - <<'PY_INPUTS'
           import json
@@ -67,8 +79,9 @@ jobs:
       - &wrapper
         name: Verify the Gradle wrapper
         working-directory: project
+        shell: bash
         run: |
-          printf '%s  %s\n' '621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8' gradle/wrapper/gradle-wrapper.jar | sha256sum --check
+          python3 -c 'import hashlib; from pathlib import Path; actual = hashlib.sha256(Path("gradle/wrapper/gradle-wrapper.jar").read_bytes()).hexdigest(); raise SystemExit(0 if actual == "621008afc4f5d59357fcf06ffa644dd5aade5e091bdc363742710445f73cdaf8" else "Gradle wrapper checksum mismatch")'
       - name: Check
         working-directory: project
         run: ./gradlew --no-configuration-cache check
@@ -117,9 +130,75 @@ jobs:
           "$RUNNER_TEMP/twopi-reuse/bin/pip" install 'reuse==6.2.0'
           "$RUNNER_TEMP/twopi-reuse/bin/reuse" lint
 
+  distribute:
+    if: >-
+      (github.event_name == 'push' && github.ref_type == 'tag') ||
+      (github.event_name == 'workflow_dispatch' && inputs.distributions)
+    needs: check
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-22.04
+            target: linux-x86_64
+          - runner: ubuntu-22.04-arm
+            target: linux-arm64
+          - runner: macos-15
+            target: macos-arm64
+          - runner: macos-15-intel
+            target: macos-x86_64
+          - runner: windows-2022
+            target: windows-x86_64
+    steps:
+      - *checkout
+      - *inputs
+      - *wrapper
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Retain the JDK used to assemble the portable app
+        shell: bash
+        run: echo "JPACKAGE_JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: ${{ matrix.target == 'macos-x86_64' && 'liberica-nik' || 'graalvm-community' }}
+          java-version: '25'
+      - uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1.13.0
+        if: runner.os == 'Windows'
+      - name: Install Linux native build and package tools
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential zlib1g-dev upx-ucl rpm cpio zstd
+      - name: Build and qualify the distributions
+        working-directory: project
+        shell: bash
+        env:
+          DISTRIBUTION_TARGET: ${{ matrix.target }}
+          CANDIDATE_BUILD_ID: ${{ needs.check.outputs.distribution-build-id }}
+        run: |
+          set -euo pipefail
+          options=()
+          if [[ "$GITHUB_REF_TYPE" != tag ]]; then
+            options+=(--build-id "${CANDIDATE_BUILD_ID:?}")
+          fi
+          python3 -B ../gradle-build-identity/.github/distributions.py build \
+            --project diaglog --target "$DISTRIBUTION_TARGET" "${options[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: distributions-${{ matrix.target }}
+          path: project/build/distributions/*
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: error
+
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: check
+    needs: [check, distribute]
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     concurrency:
@@ -151,7 +230,19 @@ jobs:
           --library com.2pi-expressions:diaglog-provider-tinylog
           --library com.2pi-expressions:diaglog-provider-slf4j
           --task :cli:distZip
-          --task :viewer:distZip
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: distributions-*
+          path: project/build/release-downloads
+          merge-multiple: true
+      - name: Assemble release downloads and checksums
+        working-directory: project
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          cp "cli/build/distributions/diaglog-$version.zip" "build/release-downloads/diaglog-$version-jvm-any.zip"
+          python3 -B ../gradle-build-identity/.github/distributions.py collect \
+            --project diaglog --version "$version" --directory build/release-downloads
       - name: Collect the resolved source revisions
         working-directory: project
         run: cp "$RUNNER_TEMP/resolved-build-inputs.json" build/
@@ -163,8 +254,7 @@ jobs:
             project/build/resolved-build-inputs.json
             project/build/central-bundle.zip
             project/build/central-rehearsal-public-key.asc
-            project/cli/build/distributions/diaglog-*.zip
-            project/viewer/build/distributions/diaglog-viewer-*-linux.zip
+            project/build/release-downloads/
           if-no-files-found: error
       - name: Publish libraries to Maven Central
         if: env.RELEASE_PUBLISH == 'true' || env.RELEASE_PUBLISH == 'validate'
@@ -186,5 +276,4 @@ jobs:
             draft+=(--draft)
           fi
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --prerelease "${draft[@]}" \
-            cli/build/distributions/diaglog-*.zip \
-            viewer/build/distributions/diaglog-viewer-*-linux.zip
+            build/release-downloads/*
