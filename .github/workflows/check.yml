@@ -171,6 +171,8 @@ jobs:
         working-directory: project
         env:
           SONATYPE_MAVEN_CENTRAL_USERNAME_PASSWORD_BASE64: ${{ secrets.SONATYPE_MAVEN_CENTRAL_USERNAME_PASSWORD_BASE64 }}
+          SONATYPE_MAVEN_CENTRAL_USERNAME: ${{ secrets.SONATYPE_MAVEN_CENTRAL_USERNAME }}
+          SONATYPE_MAVEN_CENTRAL_PASSWORD: ${{ secrets.SONATYPE_MAVEN_CENTRAL_PASSWORD }}
         run: python3 "$RELEASE_HELPER" central
       - name: Create the GitHub release
         if: env.RELEASE_PUBLISH == 'true' || env.RELEASE_PUBLISH == 'validate'
