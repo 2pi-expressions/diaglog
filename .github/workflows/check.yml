@@ -190,12 +190,12 @@ jobs:
           CANDIDATE_BUILD_ID: ${{ needs.check.outputs.distribution-build-id }}
         run: |
           set -euo pipefail
-          options=()
+          set --
           if [[ "$GITHUB_REF_TYPE" != tag ]]; then
-            options+=(--build-id "${CANDIDATE_BUILD_ID:?}")
+            set -- --build-id "${CANDIDATE_BUILD_ID:?}"
           fi
           python3 -B ../gradle-build-identity/.github/distributions.py build \
-            --project diaglog --target "$DISTRIBUTION_TARGET" "${options[@]}"
+            --project diaglog --target "$DISTRIBUTION_TARGET" "$@"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: distributions-${{ matrix.target }}
