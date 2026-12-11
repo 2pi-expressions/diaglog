@@ -31,11 +31,11 @@ does not say which lines belong to which invocation: whether an entry belongs to
 to a sibling, or to something further up the chain. Programs can log that structure by hand, but the discipline
 needed to do it consistently is costly and rarely survives.
 
-## Logging more without paying more
+## Keep the detail that explains failures
 
-These goals pull against each other: the log should hold more detail for failures while normal operation costs
-little more than before. DiagLog resolves the tension by combining several techniques that its author has used in
-projects since about 2000:
+Production logs need enough detail to explain failures at a cost ordinary operation can afford. DiagLog
+combines techniques that took shape through practical work on personal and professional projects
+going back to around 2000. [How DiagLog came to be](../provenance.md)
 
 1. **Nesting.** Every event belongs to a request, the lifetime of one operation such as an HTTP request, job or
    command, and to the scope that was open when it happened. Scopes nest, and each records the scope it opened

@@ -86,53 +86,67 @@ val renderBenchmarkReport = tasks.register("renderBenchmarkReport") {
         // The same ordered trials drive both tables so each delta uses the corresponding baseline.
         val comparisons = providerNames.flatMap { (route, name) ->
             val trials = measurements.getValue(route)
-            listOf("diagLogEvent" to "DiagLog", "directProviderEvent" to "Direct provider").map { (benchmark, path) ->
+            listOf("diagLogEvent" to "DiagLog API", "directProviderEvent" to "Provider API").map { (benchmark, entry) ->
                 fun metrics(enabled: String): ProviderMetrics {
                     val sample = trials.getValue(TrialKey(benchmark, "sample", enabled))
                     val rate = trials.getValue(TrialKey(benchmark, "thrpt", enabled))
                     return ProviderMetrics(sample.percentile("50.0"), sample.percentile("99.0"), rate.allocated())
                 }
-                ProviderComparison(name, path, metrics("false"), metrics("true"))
+                ProviderComparison(name, entry, metrics("false"), metrics("true"))
             }
         }
         rows += listOf(
-            "", "### Provider baseline with call-site capture disabled", "",
-            "DiagLog leaves call-site capture off by default. This is the usual setup when a logging layout does not request caller location.",
-            "The DiagLog path starts at DiagLog's API. The direct path starts at the provider's API and still uses the DiagLog adapter.",
-            "Both paths use the same destination.",
+            "", "### Logging with call-site capture off", "",
+            "Call-site capture is off by default. Both entry points log the same immediate INFO message to the same " +
+                "in-memory destination with DiagLog integration.",
+            "",
+            "- **DiagLog API** starts at `DiagLogger.info(...)`. The manager prepares the record and forwards it " +
+                "through SLF4J to the configured provider. The TinyLog fixture instead sends DiagLog's record " +
+                "straight to its destination writer.",
+            "- **Provider API** starts at the logging library's own API. The installed DiagLog adapter enriches " +
+                "the event during dispatch. The Commons Logging fixture goes through SLF4J to JUL.",
             "",
             "The median describes a typical call. The p99 is the threshold met by about 99% of sampled calls.",
             "Allocation is the average number of bytes allocated per call in a separate throughput trial.",
-            "", "| Provider | Call path | Median (µs) | p99 (µs) | Allocated bytes/op |",
+            "", "| Provider | Entry point | Median (µs) | p99 (µs) | Allocated bytes/op |",
             "| --- | --- | ---: | ---: | ---: |"
         )
         for (comparison in comparisons) {
             val base = comparison.baseline
-            rows += "| ${comparison.provider} | ${comparison.path} | ${format(base.median)} | " +
-                "${format(base.p99)} | ${format(base.allocation, 0)} |"
+            rows += "| ${comparison.provider} | ${comparison.entry} | ${format(base.median, 2)} | " +
+                "${format(base.p99, 2)} | ${format(base.allocation, 0)} |"
         }
         rows += listOf(
-            "", "### Call-site capture enabled and its added cost", "",
-            "With capture enabled, DiagLog walks the stack of the thread making the logging call.",
-            "It skips logging and infrastructure frames to keep the first application frame available, usually including " +
-                "the class, method, file and line.",
-            "You can opt in with `DiagLoggingConfiguration.builder().captureCallSite(true)`.",
-            "The runtime walks the stack when it receives the message, even if buffering eventually discards it.",
-            "A retained record keeps its origin if written later. Capture also covers direct provider calls when the " +
-                "DiagLog adapter runs on the calling thread.",
-            "A throwable can carry its own stack trace, separate from the logging call site.",
+            "", "### When to enable call-site capture", "",
+            "Opt in with `DiagLoggingConfiguration.builder().captureCallSite(true)` when you need the exact logging " +
+                "location, such as when several branches emit the same message.",
+            "DiagLog walks the producer's stack past known logging and infrastructure frames and stops at the first " +
+                "available application frame. It preserves the class, method, file and line when the JVM supplies them.",
+            "",
+            "Named scopes, their nesting and inherited context already show the operation that produced an event. " +
+                "Recording one source location gives you a place to inspect in the code. Walking, retaining, formatting " +
+                "and writing a full stack for every message would use more CPU, memory and log space.",
+            "A throwable can still carry its own stack trace through the destination's exception rendering.",
+            "",
+            "Capture runs at submission, including for messages a successful scope later discards. A retained record " +
+                "keeps its original location after deferred delivery. Provider calls can capture that location when " +
+                "the adapter runs on the calling thread.",
             "",
             "Each cell shows the enabled result and the signed difference from the baseline above. " +
                 "Differences are calculated before rounding.",
-            "A negative difference can occur because timing samples vary between trials.",
-            "", "| Provider | Call path | Median (µs) | p99 (µs) | Allocated bytes/op |",
+            "Compare enabled and disabled values for the same provider and entry point to estimate the capture cost. " +
+                "The provider entry point reaches capture from deeper in its dispatch stack and can have more frames " +
+                "to examine. The two entry points can therefore trade places when capture is enabled.",
+            "Timing differences also reflect variation between trials. Layout rendering and writing a full stack " +
+                "trace are outside this benchmark.",
+            "", "| Provider | Entry point | Median (µs) | p99 (µs) | Allocated bytes/op |",
             "| --- | --- | ---: | ---: | ---: |"
         )
         for (comparison in comparisons) {
             val base = comparison.baseline
             val captured = comparison.captured
-            rows += "| ${comparison.provider} | ${comparison.path} | ${withDelta(captured.median, base.median)} | " +
-                "${withDelta(captured.p99, base.p99)} | ${withDelta(captured.allocation, base.allocation, 0)} |"
+            rows += "| ${comparison.provider} | ${comparison.entry} | ${withDelta(captured.median, base.median, 2)} | " +
+                "${withDelta(captured.p99, base.p99, 2)} | ${withDelta(captured.allocation, base.allocation, 0)} |"
         }
         rows += end
         rendered.get().asFile.writeText(rows.joinToString("\n", postfix = "\n"))
@@ -204,7 +218,7 @@ fun quantity(count: Number, singular: String): String = "$count $singular" + if 
 data class ProviderMetrics(val median: Double, val p99: Double, val allocation: Double)
 
 data class ProviderComparison(
-    val provider: String, val path: String, val baseline: ProviderMetrics, val captured: ProviderMetrics
+    val provider: String, val entry: String, val baseline: ProviderMetrics, val captured: ProviderMetrics
 )
 
 data class BenchmarkProvenance(val gradle: String, val modules: List<String>)

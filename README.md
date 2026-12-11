@@ -110,4 +110,4 @@ checks, and native builds. [Documentation index](docs/README.md) · [License](LI
 
 [How DiagLog came to be](docs/provenance.md)
 
-[Build and release](docs/releasing.md)
+[Build and release](docs/contributors/releasing.md)

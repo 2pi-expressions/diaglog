@@ -41,7 +41,7 @@ public interface ProviderFixture extends AutoCloseable {
     void install(DiagProviderCapture capture, Consumer<Observation> consumer);
 
     /**
-     * Emits one event through the provider's own API, bypassing DiagLog and SLF4J.
+     * Emits one event through the provider API so the configured adapter can enrich it during dispatch.
      *
      * @param message message supplied to the native API
      * @param failure optional failure; activates native error severity when set

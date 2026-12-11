@@ -2,7 +2,7 @@
 
 The release job stages signed Java libraries and OS- and architecture-specific distributions after the
 checks pass for a verified tag.
-The [build and release guide](../releasing.md) explains how to inspect, validate or publish the artifacts.
+The [build and release guide](releasing.md) explains how to inspect, validate or publish the artifacts.
 
 The public Java libraries use Maven Central coordinates. GitHub Releases serves the runnable CLI and viewer.
 Each target runner builds and tests its native CLI and bundles the viewer with JavaFX and a Java runtime.

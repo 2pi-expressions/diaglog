@@ -36,6 +36,15 @@ public final class CallSiteProducer {
     }
 
     /**
+     * Submits the same immediate benchmark message at the provider API.
+     *
+     * @param provider installed provider
+     */
+    public static void writeImmediate(final ProviderFixture provider) {
+        provider.nativeEvent("selected", null);
+    }
+
+    /**
      * Emits directly through the selected provider, including its configured delegate.
      *
      * @param provider installed provider

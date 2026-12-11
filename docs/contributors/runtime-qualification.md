@@ -32,7 +32,7 @@ runs once, that prerequisites precede the native failure, and that outermost and
 values with no duplicate sequences. It also checks that successful history stays unevaluated, that later events
 have no leaked context or forged topology, and that native throwables reach the destination separately.
 
-Provider benchmarks measure both call-site policies for each direct and DiagLog route. Development-machine
+Provider benchmarks measure both call-site settings at the DiagLog API and at the provider API. Development-machine
 measurements indicate relative performance for the tested workload and setup.
 
 The target is 100% exercised production code across all applicable test types. The combined report shows
@@ -83,20 +83,22 @@ again. Use the same `diaglog.benchmark.label` that named the JMH files. Use `dia
 machine that produced the timings when its identity is known.
 
 ```sh
-./gradlew :performance:renderBenchmarkReport -Pdiaglog.benchmark.label=coverage-review
-./gradlew :performance:refreshRuntimeQualification -Pdiaglog.benchmark.label=coverage-review \
+./gradlew :performance:renderBenchmarkReport -Pdiaglog.benchmark.label=call-site-comparison
+./gradlew :performance:refreshRuntimeQualification -Pdiaglog.benchmark.label=call-site-comparison \
   '-Pdiaglog.benchmark.host=an AMD Ryzen 9 5950X'
 ```
 
-The standalone report is written to the recordings directory as `summary-coverage-review.md` for that label.
+The standalone report is written to the recordings directory as `summary-call-site-comparison.md` for that label.
 The refresh task copies the generated section into the [qualification results](runtime-qualification-results.md).
-To reproduce that short run, use `-Pdiaglog.benchmark.forks=1 -Pdiaglog.benchmark.seconds=250ms` with each
-of the six benchmark tasks.
+To reproduce the published run, use the six benchmark tasks in order under one Gradle invocation with
+`--no-parallel --max-workers=1 -Pdiaglog.benchmark.forks=2 -Pdiaglog.benchmark.seconds=1s` and the same
+label. Keep unrelated builds idle while JMH is taking measurements.
 
 Core measures a selected top-level event, a successful operation that discards its debug record, and an operation
-that activates deferred history. The provider runs compare DiagLog-forwarded and native events at the configured
-enrichment wrapper. These runs go through the real provider's synchronous handler/appender dispatch. The
-in-memory destination observes fields and the message, with no disks or external collectors. Each thread shares a
+that activates deferred history. The provider runs use the same immediate INFO message at both entry points.
+The in-memory destination observes fields and the message after the configured real provider pipeline. The
+TinyLog sink can send a DiagLog record straight to the destination writer. The synthetic Spring proxy belongs
+to the provider behavior tests, where it exercises source attribution. Each thread shares a
 manager, so the tests include contention on the sequence space. High-concurrency results can also reflect the
 observation point's shared volatile write.
 

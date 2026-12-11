@@ -54,7 +54,7 @@ that checks adapter dependencies and stages the library artifacts, sources,
 JavaDoc, and runnable tools for review. Users should be able to adopt a release
 as ordinary Java dependencies or run an inspection tool without setting up a
 contributor checkout.
-[Build and release](releasing.md)
+[Build and release](contributors/releasing.md)
 
 ## Working from the recording
 

@@ -25,7 +25,7 @@ import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.TearDown;
 
 /**
- * Measures selected DiagLog and direct native events through each provider's synchronous wrapper.
+ * Measures the DiagLog and provider API entry points with the same synchronous destination.
  */
 @State(Scope.Benchmark)
 @BenchmarkMode({ Mode.Throughput, Mode.SampleTime })
@@ -101,7 +101,7 @@ public class ProviderBenchmark {
      */
     @Benchmark
     public void directProviderEvent() {
-        CallSiteProducer.writeProvider(requireProvider());
+        CallSiteProducer.writeImmediate(requireProvider());
     }
 
     /**

@@ -107,8 +107,10 @@ Use `DiagRecord.callSite()` in a custom sink, `diaglog.callSite` in a provider l
 JSON Lines. The runtime skips DiagLog and supported provider frames, JDK reflection and proxy frames, and common
 interception frames including Spring, AspectJ, CGLIB, and Byte Buddy. Unknown interception mechanisms and VM
 stack availability can affect attribution. Optional capture is off by default. It incurs a stack walk on each
-submitted message even when that message later remains buffered or is discarded. The standalone GraalVM consumer
-test exercises both policies. [Runtime qualification](../contributors/runtime-qualification.md)
+submitted message even when that message later remains buffered or is discarded. Use named scopes and inherited
+context to follow the enclosing work. The captured frame adds one source coordinate, and exceptions can still
+carry their own traces through the provider's layout. The standalone GraalVM consumer test exercises both
+capture settings. [Capture cost](../contributors/runtime-qualification-results.md#when-to-enable-call-site-capture)
 
 ## Inspect a provider file
 
