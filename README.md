@@ -34,6 +34,12 @@ DiagLog aims to make this practical in production:
 [Query a sample recording](docs/users/tutorial/inspection.md) ·
 [Set up an AI coding agent](docs/users/agent-plugin.md)
 
+## Install the CLI or viewer
+
+Download `diaglog` for command-line inspection or `diaglog-viewer` for the desktop app. Both have
+standalone downloads for Linux, macOS, and Windows. [Manual installation and first run](docs/users/distributions.md) ·
+[Release downloads](https://github.com/2pi-expressions/diaglog/releases)
+
 ## Adding DiagLog
 
 Use Java 17 or newer and choose one version for both API and runtime artifacts. The API goes on the compile
@@ -71,11 +77,6 @@ Set the `diaglog.version` property in your POM.
 ```
 
 ## Inspect a recording
-
-Pick a CLI or viewer download from **Assets** on the [Releases page](https://github.com/2pi-expressions/diaglog/releases).
-Match the operating system and CPU in the filename, such as `linux-x86_64`, `macos-arm64` or
-`windows-x86_64`. The standalone CLI runs without a Java installation, and the portable viewer bundles
-its Java runtime. The cross-platform JVM CLI runs on Java 17 or newer. See [installing the tools](docs/users/distributions.md).
 
 Download the [compact import log](examples/compact-import/log/message-first.log) to try a query.
 
