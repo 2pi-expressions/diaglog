@@ -37,7 +37,8 @@ DiagLog aims to make this practical in production:
 ## Install the CLI or viewer
 
 Download `diaglog` for command-line inspection or `diaglog-viewer` for the desktop app. Both have
-standalone downloads for Linux, macOS, and Windows. [Manual installation and first run](docs/users/distributions.md) ·
+standalone downloads for Linux, macOS, and Windows. [Install and update with a package manager](https://github.com/2pi-expressions/packages) ·
+[Manual installation and first run](docs/users/distributions.md) ·
 [Release downloads](https://github.com/2pi-expressions/diaglog/releases)
 
 ## Adding DiagLog

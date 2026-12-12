@@ -5,6 +5,9 @@ SPDX-License-Identifier: Apache-2.0
 
 # Install the DiagLog CLI and viewer
 
+For package-managed installation and updates, add the [2π Expressions package feed](https://github.com/2pi-expressions/packages)
+for APT, DNF, pacman, Homebrew, or Scoop. The steps below use individual downloads.
+
 Open a [GitHub release](https://github.com/2pi-expressions/diaglog/releases) and expand **Assets**. Choose
 `diaglog-…` for the command line or `diaglog-viewer-…` for the desktop app. The native CLI and the viewer
 run without a separate Java installation. The GitHub-generated **Source code** ZIP and tarball are for building from source.
